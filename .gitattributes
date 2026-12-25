@@ -1,0 +1,15 @@
+# Catalog hashes are pinned to the exact bytes in the repository.
+*.vmsg -text
+*.ps1 text eol=lf
+*.py text eol=lf
+*.cs text eol=lf
+*.nsi text eol=lf
+*.iss text eol=lf
+*.isl text eol=lf
+*.yml text eol=lf
+catalogs/zh_CN/26H2/keys.txt text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.exe binary
+*.ico binary
+*.png binary

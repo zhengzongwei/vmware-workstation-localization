@@ -1,0 +1,17 @@
+# Local scratch area and downloaded VMware resources
+.work/
+build/
+*.log
+*.tmp
+*.bak
+*.bak-*
+__pycache__/
+*.pyc
+
+# NSIS output embeds the legacy base resources for offline use; keep it local.
+/dist/
+
+# Never commit installed language DLLs, vendor installers, or generated catalogs.
+messages/
+*.msi
+VMware-Workstation-*.exe
