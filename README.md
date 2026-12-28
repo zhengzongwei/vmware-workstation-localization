@@ -20,8 +20,9 @@ GitHub Release **`26H2`** 仅提供一个文件，不需要另下语言包、补
 |---|---|
 | 适用系统 | Windows x64 |
 | 适用版本 | VMware Workstation Pro 26H2，26.5.0 build-25993741 |
-| 文件大小 | 5,042,272 字节 |
-| SHA-256 | `c47d4825b9ba76577781e34171cf7b958ef22787e6a061eee75fca0dd2bf1b63` |
+| 版本 | 26H2.3.0（FileVersion 2.3.0.0） |
+| 文件大小 | 6,634,995 字节 |
+| SHA-256 | `452adac604561f65b533dd365e2bd1550e00e081ee993a5edee279021a8069f1` |
 | 类型 | Inno Setup 6.7.3 标准离线安装包 |
 | 签名 | 未做 Authenticode 签名，可能触发 SmartScreen 提示 |
 
@@ -45,12 +46,13 @@ GitHub Release **`26H2`** 仅提供一个文件，不需要另下语言包、补
 - 只设置 `preferences.ini` 的 `pref.locale = "zh_CN"`，保留其他偏好
 - 安装异常时自动恢复已改动文件
 - 在“已安装的应用”中卸载时恢复原版 `vmware.exe` 相关语言环境、托盘、虚拟网络编辑器 `vmnetcfg.exe` 及首选项资源 `vmapputil.dll`，并清理安装的 `zh_CN` 语言目录
+- 支持在旧汉化上直接覆盖升级：自动识别旧汉化，原版备份缺失时从安装包内固定哈希的原版恢复副本补建备份，再更新到最新版资源；无需先卸载或手工恢复
 
 ## 使用方法
 
 1. 先正常关闭或挂起所有虚拟机，退出 VMware Workstation 和托盘程序。
 2. 下载上面的唯一附件 `VMwareWorkstation26H2-zhCN-Setup.exe`。
-3. 核对 SHA-256：`c47d4825b9ba76577781e34171cf7b958ef22787e6a061eee75fca0dd2bf1b63`。
+3. 核对 SHA-256：`452adac604561f65b533dd365e2bd1550e00e081ee993a5edee279021a8069f1`。
 4. 以管理员身份运行安装包，按向导完成安装。
 5. 重新打开 Workstation，检查主界面、托盘、**编辑 → 偏好设置/首选项**以及**编辑 → 虚拟网络编辑器**。
 6. 如需恢复英文，在“设置 → 应用 → 已安装的应用”卸载“VMware Workstation 26H2 简体中文补丁（非官方）”。
