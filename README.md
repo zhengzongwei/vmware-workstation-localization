@@ -75,3 +75,7 @@ cd vmware-workstation-localization
 ## 许可边界
 
 本仓库原创代码与文档未声明采用 Apache 2.0 或其它标准开源许可证。VMware 名称、软件、界面文字、图标及官方资源版权归原权利人；本仓库不授予该等素材的许可。生成的二进制度不得上传到 GitHub、Issues、PR 或任何公共服务。详见 [NOTICE.md](NOTICE.md)。
+
+## 免责声明
+
+本项目仅供个人学习、技术研究与非商业性存档之用。界面文本、语言资源及相关素材提取或改编自 VMware Workstation 安装程序，版权归 VMware 及其权利人所有；请在拥有合法授权的本地 VMware Workstation 上使用。本项目为独立非官方项目，与 Broadcom、VMware 及其关联公司无关，未获其授权、认可或背书，也不提供任何商业用途授权或担保。若权利人认为相关内容不妥，请通过仓库 Issue 联系，我们会及时核查并处理。
