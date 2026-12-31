@@ -8,7 +8,8 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$TrayPath,
     [string]$PatchPath = '',
-    [string]$BackupPath = ''
+    [string]$BackupPath = '',
+    [string]$OriginalPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -85,6 +86,11 @@ try {
         $backupDir = Split-Path -Parent $BackupPath
         if ($backupDir -and -not (Test-Path -LiteralPath $backupDir -PathType Container)) { New-Item -ItemType Directory -Path $backupDir -Force | Out-Null }
         if ($current -eq $trayPatched) {
+            if (-not (Test-Path -LiteralPath $BackupPath -PathType Leaf) -and $OriginalPath -and (Test-Path -LiteralPath $OriginalPath -PathType Leaf)) {
+                [IO.File]::Copy($OriginalPath, $BackupPath, $false)
+                Assert-Hash $BackupPath $trayOriginal 'Recovered tray original backup'
+                Write-Output 'Recreated missing tray backup from verified installer payload.'
+            }
             Assert-Hash $BackupPath $trayOriginal 'Tray original backup'
             Write-Output 'VMware tray menu is already localized.'
             exit 0
@@ -110,13 +116,18 @@ try {
             exit 0
         }
         if ($current -ne $trayPatched) { throw "vmware-tray.exe was modified by another program (SHA-256 $current); refusing to overwrite it." }
-        Assert-Hash $BackupPath $trayOriginal 'Tray original backup'
+        $restoreSource = $BackupPath
+        if (-not (Test-Path -LiteralPath $BackupPath -PathType Leaf)) {
+            if (-not $OriginalPath -or -not (Test-Path -LiteralPath $OriginalPath -PathType Leaf)) { throw "Tray original backup is missing and no recovery payload is available: $BackupPath" }
+            $restoreSource = $OriginalPath
+        }
+        Assert-Hash $restoreSource $trayOriginal 'Tray original restore source'
         $temporary = $TrayPath + '.l10n-restore-' + [Guid]::NewGuid().ToString('N')
-        [IO.File]::Copy($BackupPath, $temporary, $true)
+        [IO.File]::Copy($restoreSource, $temporary, $true)
         Assert-Hash $temporary $trayOriginal 'Tray original restore temporary copy'
         Replace-FromTemporary $temporary $TrayPath
         Assert-Hash $TrayPath $trayOriginal 'Restored vmware-tray.exe'
-        Remove-Item -LiteralPath $BackupPath -Force
+        if (Test-Path -LiteralPath $BackupPath -PathType Leaf) { Remove-Item -LiteralPath $BackupPath -Force }
         Write-Output 'Original VMware tray executable restored.'
     }
     exit 0

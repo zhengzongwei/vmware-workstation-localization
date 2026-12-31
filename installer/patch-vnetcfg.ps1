@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory = $true)][ValidateSet('Apply', 'Restore')][string]$Mode,
     [Parameter(Mandatory = $true)][string]$TargetPath,
     [Parameter(Mandatory = $true)][string]$PatchPath,
-    [Parameter(Mandatory = $true)][string]$BackupPath
+    [Parameter(Mandatory = $true)][string]$BackupPath,
+    [string]$OriginalPath = ''
 )
 $ErrorActionPreference = 'Stop'
 function Get-Hash([string]$Path) {
@@ -28,10 +29,19 @@ try {
         $patch = [IO.File]::ReadAllText($PatchPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
         if ($patch.target -ne 'vmnetcfg.exe') { throw 'Unexpected vmnetcfg patch target.' }
         $originalPin = [string]$patch.original_sha256; $patchedPin = [string]$patch.patched_sha256
-        if ($current -eq $patchedPin) { Assert-Hash $BackupPath $originalPin 'Original vmnetcfg backup'; Write-Output 'Virtual Network Editor locale patch already applied.'; exit 0 }
-        if ($current -ne $originalPin) { throw "Unsupported vmnetcfg.exe SHA-256: $current" }
         $backupDir = Split-Path -Parent $BackupPath
         if ($backupDir -and -not (Test-Path -LiteralPath $backupDir -PathType Container)) { New-Item -ItemType Directory -Path $backupDir -Force | Out-Null }
+        if ($current -eq $patchedPin) {
+            if (-not (Test-Path -LiteralPath $BackupPath -PathType Leaf) -and $OriginalPath -and (Test-Path -LiteralPath $OriginalPath -PathType Leaf)) {
+                [IO.File]::Copy($OriginalPath, $BackupPath, $false)
+                Assert-Hash $BackupPath $originalPin 'Recovered original vmnetcfg backup'
+                Write-Output 'Recreated missing vmnetcfg backup from verified installer payload.'
+            }
+            Assert-Hash $BackupPath $originalPin 'Original vmnetcfg backup'
+            Write-Output 'Virtual Network Editor locale patch already applied.'
+            exit 0
+        }
+        if ($current -ne $originalPin) { throw "Unsupported vmnetcfg.exe SHA-256: $current" }
         if (Test-Path -LiteralPath $BackupPath -PathType Leaf) { Assert-Hash $BackupPath $originalPin 'Existing original vmnetcfg backup' }
         else { [IO.File]::Copy($TargetPath, $BackupPath, $false); Assert-Hash $BackupPath $originalPin 'New original vmnetcfg backup' }
         $temporary = $TargetPath + '.l10n-vnetcfg-' + [Guid]::NewGuid().ToString('N')
@@ -48,21 +58,20 @@ try {
         Assert-Hash $TargetPath $patchedPin 'Installed vmnetcfg.exe'
         Write-Output 'Virtual Network Editor locale bootstrap applied.'
     } elseif ($Mode -eq 'Restore') {
+        $originalPin = ([IO.File]::ReadAllText($PatchPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).original_sha256
+        $restoreSource = $BackupPath
         if (-not (Test-Path -LiteralPath $BackupPath -PathType Leaf)) {
-            if (Test-Path -LiteralPath $TargetPath -PathType Leaf) {
-                $backupCheck = Get-Hash $TargetPath
-                # A missing backup with an unknown original is handled by caller/integrity hash below.
-            }
-            throw "Original vmnetcfg backup is missing: $BackupPath"
+            if (-not $OriginalPath -or -not (Test-Path -LiteralPath $OriginalPath -PathType Leaf)) { throw "Original vmnetcfg backup is missing and no recovery payload is available: $BackupPath" }
+            $restoreSource = $OriginalPath
         }
-        # Original pins are checked against the installed original when restoring.
-        $backupHash = Get-Hash $BackupPath
-        if ($current -eq $backupHash) { Remove-Item -LiteralPath $BackupPath -Force; Write-Output 'vmnetcfg.exe is already original.'; exit 0 }
+        Assert-Hash $restoreSource $originalPin 'Original vmnetcfg restore source'
+        $backupHash = Get-Hash $restoreSource
+        if ($current -eq $backupHash) { if (Test-Path -LiteralPath $BackupPath -PathType Leaf) { Remove-Item -LiteralPath $BackupPath -Force }; Write-Output 'vmnetcfg.exe is already original.'; exit 0 }
         $temporary = $TargetPath + '.l10n-vnetcfg-restore-' + [Guid]::NewGuid().ToString('N')
-        [IO.File]::Copy($BackupPath, $temporary, $true)
+        [IO.File]::Copy($restoreSource, $temporary, $true)
         Replace-FromTemporary $temporary $TargetPath
         if ((Get-Hash $TargetPath) -ne $backupHash) { throw 'Restored vmnetcfg.exe hash mismatch.' }
-        Remove-Item -LiteralPath $BackupPath -Force
+        if (Test-Path -LiteralPath $BackupPath -PathType Leaf) { Remove-Item -LiteralPath $BackupPath -Force }
         Write-Output 'Original vmnetcfg.exe restored.'
     }
     exit 0

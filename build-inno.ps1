@@ -3,15 +3,16 @@
 Build the offline VMware Workstation 26H2 Simplified Chinese patch with Inno Setup.
 
 .DESCRIPTION
-Stages the pinned base resources plus 26H2 overlays under .work\inno-build,
-validates the merged catalog with tools/check_catalog.py, prepares the official
-icon assets (from an installed vmware.exe or pre-seeded by CI), paints the
+Stages the repository-bundled base resources plus 26H2 overlays under
+.work\inno-build, validates the merged catalog with tools/check_catalog.py,
+prepares icon assets locally (from the installed vmware.exe), paints the
 purple setup sidebar, then compiles installer\VMwareWorkstation26H2-zhCN.iss
 with ISCC.
 
 Output: dist\VMwareWorkstation26H2-zhCN-Setup.exe (+ .sha256).
-The EXE embeds the archived 17.6.4 base resources for offline personal use and
-is ignored by Git. Requires Inno Setup 6 (ISCC.exe), Python 3, PowerShell 5.1+.
+The EXE embeds the vendored 17.6.4 base resources for offline personal use.
+No network access or third-party repository is used at build time.
+Requires Inno Setup 6 (ISCC.exe), Python 3.10+, PowerShell 5.1+.
 By default official ja/es/fr catalogs from an installed VMware are cross-checked.
 On CI pass -KeysFile catalogs\zh_CN\26H2\keys.txt to use the ordered key-only
 inventory; the merged catalog SHA-256 and size remain strictly pinned.
@@ -25,7 +26,6 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
 $root = $PSScriptRoot
 $work = Join-Path $root '.work'
 $stageRoot = Join-Path $work 'inno-build'
@@ -70,31 +70,15 @@ foreach ($required in @($iss, $language, (Join-Path $root 'installer\prefs-local
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required input missing: $required" }
 }
 
-# ---------- 2. Verify cached base files (download into default cache if missing) ----------
+# ---------- 2. Verify bundled base files without network access ----------
 $baseMeta = Get-Content -LiteralPath (Join-Path $root 'catalogs\zh_CN\base.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$explicitBase = -not [string]::IsNullOrWhiteSpace($BaseDir)
-if (-not $explicitBase) {
-    $BaseDir = Join-Path $env:LOCALAPPDATA ("vmware-workstation-localization\cache\zh_CN-{0}" -f $baseMeta.version)
-}
+if ([string]::IsNullOrWhiteSpace($BaseDir)) { $BaseDir = Join-Path $root ("catalogs\{0}\base" -f $baseMeta.locale) }
 foreach ($file in @($baseMeta.files)) {
     $dest = Join-Path $BaseDir ([string]$file.name)
-    $valid = $false
-    if (Test-Path -LiteralPath $dest -PathType Leaf) { $valid = ((Get-Sha256 $dest) -eq ([string]$file.sha256).ToLowerInvariant()) }
-    if (-not $valid) {
-        if ($explicitBase) { throw "BaseDir file is missing or its SHA-256 is wrong: $dest" }
-        if (-not (Test-Path -LiteralPath $BaseDir)) { New-Item -ItemType Directory -Path $BaseDir -Force | Out-Null }
-        if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Force }
-        $partial = $dest + '.dl-' + [guid]::NewGuid().ToString('N')
-        Write-Host ("Fetching pinned base: {0}" -f $file.name)
-        Invoke-WebRequest -Uri ([string]$file.url) -OutFile $partial -UseBasicParsing -TimeoutSec 120
-        if ((Get-Sha256 $partial) -ne ([string]$file.sha256).ToLowerInvariant()) {
-            Remove-Item -LiteralPath $partial -Force -ErrorAction SilentlyContinue
-            throw "Downloaded base SHA-256 mismatch: $($file.name)"
-        }
-        Move-Item -LiteralPath $partial -Destination $dest -Force
-    }
+    if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) { throw "Bundled base file is missing: $dest. Clone the complete private Gitea repository instead of a partial/public export." }
+    if ((Get-Sha256 $dest) -ne ([string]$file.sha256).ToLowerInvariant()) { throw "Bundled base SHA-256 mismatch: $dest" }
 }
-Write-Host ("Base cache    : {0}" -f $BaseDir)
+Write-Host ("Bundled base  : {0} (local, verified, no network)" -f $BaseDir)
 
 # ---------- 3. Official icon, small wizard image, purple sidebar ----------
 if (-not (Test-Path -LiteralPath $icon -PathType Leaf) -or -not (Test-Path -LiteralPath $smallImage -PathType Leaf)) {
