@@ -9,19 +9,24 @@ in this repository. Generated inputs are ignored by Git and stay local.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$WorkstationDir,
-    [Parameter(Mandatory=$true)][string]$BaseDir,
+    [string]$BaseDir='',
     [string]$Python='py',
     [switch]$PrepareOnly
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $WorkstationDir=(Resolve-Path -LiteralPath $WorkstationDir).Path
-$BaseDir=(Resolve-Path -LiteralPath $BaseDir).Path
 $inputs=@('vmware-tray.exe','vmnetcfg.exe','vmapputil.dll','vmware.exe')
 foreach($name in $inputs){if(-not(Test-Path -LiteralPath (Join-Path $WorkstationDir $name) -PathType Leaf)){throw "Required installed file is missing from your licensed Workstation: $name"}}
 $baseDest=Join-Path $root 'catalogs\zh_CN\base'
 New-Item -ItemType Directory -Path $baseDest -Force|Out-Null
-foreach($name in @('vmware.vmsg','vmui-zh_CN.dll','vmappsdk-zh_CN.dll')){Copy-Item -LiteralPath (Join-Path $BaseDir $name) -Destination (Join-Path $baseDest $name) -Force}
+if($BaseDir){
+    $BaseDir=(Resolve-Path -LiteralPath $BaseDir).Path
+    foreach($name in @('vmware.vmsg','vmui-zh_CN.dll','vmappsdk-zh_CN.dll')){Copy-Item -LiteralPath (Join-Path $BaseDir $name) -Destination (Join-Path $baseDest $name) -Force}
+} else {
+    Write-Host 'Using the bundled catalogs\zh_CN\base files from this repository...'
+    foreach($name in @('vmware.vmsg','vmui-zh_CN.dll','vmappsdk-zh_CN.dll')){if(-not(Test-Path -LiteralPath (Join-Path $baseDest $name) -PathType Leaf)){throw "Bundled base file missing: $name"}}
+}
 Write-Host 'Staging original recovery copies from the user-owned installation...'
 $trayDir=Join-Path $root 'patches\tray\26H2';$vnetDir=Join-Path $root 'patches\vnetcfg\26H2';$appDir=Join-Path $root 'patches\vmapputil\26H2'
 foreach($d in @($trayDir,$vnetDir,$appDir)){New-Item -ItemType Directory -Path $d -Force|Out-Null}
