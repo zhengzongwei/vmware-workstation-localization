@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "locale": "zh_CN",
+  "label": "Legacy official Simplified Chinese resource base",
+  "version": "17.6.4",
+  "build": "24832109",
+  "redistributed": "gitea-only",
+  "upstream": {
+    "repository": "https://github.com/Kuroba-Sayuki/VMware-Workstation-Chinese-Localization",
+    "path": "VMware Workstation Messages/zh_CN",
+    "note": "Vendored snapshot in this privately controlled Gitea repository so builds are fully self-contained and perform no network downloads. Origin is recorded for attribution only; build scripts never read this URL. Do not mirror this bundled base to public GitHub."
+  },
+  "files": [
+    {
+      "name": "vmware.vmsg",
+      "path": "base/vmware.vmsg",
+      "sha256": "1B0D67EC612C1EE3999D6E739363E191654F02BB699CAD9D4868EB72FD526C7D"
+    },
+    {
+      "name": "vmui-zh_CN.dll",
+      "path": "base/vmui-zh_CN.dll",
+      "sha256": "8F9B003AC4651121F1A5D401E5E1564DBA6C43DE1A3E10184A8FD2BF9698415A"
+    },
+    {
+      "name": "vmappsdk-zh_CN.dll",
+      "path": "base/vmappsdk-zh_CN.dll",
+      "sha256": "03B59EE53C2AFB86B87788BB723C410B984893A13C3E7BD8CF334A877FBD07D1"
+    }
+  ]
+}

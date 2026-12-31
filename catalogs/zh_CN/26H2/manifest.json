@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "zh_CN-26H2",
+  "locale": "zh_CN",
+  "language": "Simplified Chinese",
+  "target": {
+    "product": "VMware Workstation",
+    "release": "26H2",
+    "version": "26.5.0",
+    "build": "25993741",
+    "file_version": "26.5.0 build-25993741",
+    "reference_keys_locale": "ja",
+    "reference_key_count": 7055
+  },
+  "base_manifest": "../base.json",
+  "overlays": [
+    {
+      "file": "overrides.vmsg",
+      "mode": "replace",
+      "sha256": "894489108433bdd8d7d9667e9af4839c5527a1309e5a54d15f210f26d259a9b0",
+      "description": "Repairs 20 legacy strings whose format placeholders or wording drifted from 26H2."
+    },
+    {
+      "file": "increment.vmsg",
+      "mode": "append",
+      "sha256": "bf6811ee3f5dd2c87543c36b07a2161a1e0155aeefaf59592f04a3d14170edee",
+      "description": "119 keys absent from the legacy base: 71 reviewed translations carried from the 26H1u1 reference, plus 48 newly authored for 26H2."
+    }
+  ],
+  "result": {
+    "file": "vmware.vmsg",
+    "sha256": "d6189c1d30d273ad95f2f1bb55379ac2bfc12c9fbb3c7d30e989deba166f1b4e",
+    "bytes": 587222,
+    "key_count": 7055
+  },
+  "verification": {
+    "key_set_equals_reference": true,
+    "printf_tokens_match_official_majority": true,
+    "format": "UTF-8 without BOM, CRLF line endings, one key per line"
+  },
+  "notes": [
+    "The 7055-key result is built only from the pinned 17.6.4 zh_CN base plus these overlays.",
+    "Three resource files are installed: vmware.vmsg, vmui-zh_CN.dll, vmappsdk-zh_CN.dll.",
+    "The legacy language DLLs are x86 resource PE files; the current 26H2 vmsg is authoritative for key coverage."
+  ]
+}

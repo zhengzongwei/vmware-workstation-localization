@@ -1,22 +1,14 @@
 # 来源、商标与使用边界
 
-## 项目性质
+本项目为非官方个人学习项目，与 Broadcom、VMware 无隶属、授权或背书关系。VMware、Workstation 等名称、软件、界面内容、图标与官方语言资源归各权利人所有。
 
-本仓库及 Release 是非官方、个人学习用途的 VMware Workstation 26H2 简体中文本地化项目，与 Broadcom、VMware 及其关联公司没有隶属、授权、赞助或背书关系。VMware、Workstation 等名称、软件、界面文本、图标及官方语言资源归其各自权利人所有。
+## GitHub 仓库范围
 
-## GitHub 发布范围
+- 公开源码用于 **BYO（自带合法资源）本地构建**：用户必须自行安装合法的 VMware Workstation 26H2，并自备有权使用的 17.6.4 `zh_CN` 基底文件。
+- 仓库**不提供** VMware 原版或修改版 DLL/EXE、官方语言基础文件、原版恢复副本、官方图标、截图或离线包载荷。
+- 仓库提供原创安装器代码、生成器脚本、文本形式的翻译映射和元数据。翻译映射可能包含第三方界面文字的译文；其使用范围不应超出适用法律与权利人许可。
+- `installer/languages/ChineseSimplified.isl` 是 Inno Setup 社区简体中文消息文件，来自 `jrsoftware/issrc` 的 Inno Setup 项目（维护者 Zhenghan Yang / Kira），按其原许可使用并保留来源说明。
+- GitHub Release 保留一个完整 `Setup.exe` 供已拥有合法授权的用户直接使用；它是未签名非官方构建。若权利人提出异议，应下架并删除。
+- 构建输出仅留给构建者本机，不应上传到 GitHub 或其它公开服务。本项目不授予任何 VMware 素材的商业使用、公开再分发或冒充官方发布的许可。
 
-- GitHub Release `26H2` 仅提供一个完整的 Inno Setup 离线安装包 `VMwareWorkstation26H2-zhCN-Setup.exe`，不提供其他二进制、语言资源压缩包或校验附件。
-- 安装包内嵌项目整理的简体中文语言资源、本机化补丁载荷、安装/回滚脚本和图标素材，供拥有合法 VMware Workstation 授权的用户在本机使用；其内容包含源自 VMware 安装程序或其资源文件的文字与素材，版权归原权利人。
-- 本项目不授予 VMware 或其任何第三方资源的商业使用、再分发或冒充官方发布的许可。若权利人认为公开附件不妥，请通过仓库 Issue 联系，我们会及时核查并处理。
-
-## 参考与来源
-
-- 17.6.4 简体中文基底来自社区归档 [Kuroba-Sayuki/VMware-Workstation-Chinese-Localization](https://github.com/Kuroba-Sayuki/VMware-Workstation-Chinese-Localization)。
-- 部分 26H1u1 增量译文参考了社区语言包的翻译记忆，并经本项目复核、补充和改写。
-- Inno Setup 简体中文安装界面消息来自 Inno Setup 源码项目的社区译本（Zhenghan Yang / Kira），按其许可使用。
-- 图标与界面品牌素材的权利属于其原权利人；安装器为标记非官方版本而使用相关名称。
-
-## 担保与责任
-
-本项目按“现状”提供，不附带任何明示或默示担保，未声明采用 Apache 2.0 或其它标准开源许可证。安装前请自行备份并确认系统、版本与使用范围符合你与权利人的许可协议及当地法律；因使用或传播本项目产生的责任由使用者自行承担。
+本项目按“现状”提供，不附带明示或默示担保；也未声明采用 Apache 2.0 或其它标准开源许可证。使用者应自行确认当地法律、软件许可及素材使用范围。
